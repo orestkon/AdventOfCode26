@@ -6,34 +6,32 @@
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-pub fn part1(input: &str) -> i64 {
+fn id_counts(input: &str) -> HashMap<i64, usize> {
     let mut counts: HashMap<i64, usize> = HashMap::new();
 
     for line in input.lines() {
         let id: i64 = line.parse().expect("an ID");
         *counts.entry(id).or_insert(0) += 1;
     }
+    counts
+}
+
+pub fn part1(input: &str) -> i64 {
+    let counts = id_counts(input);
 
     let mut entries: Vec<(i64, usize)> = counts.into_iter().collect();
     entries.sort_unstable_by_key(|&(_, count)| Reverse(count));
 
-    let answer: i64 = entries.iter().take(3).map(|&(id, _)| id).product();
-    answer
+    entries.iter().take(3).map(|&(id, _)| id).product::<i64>()
 }
 
 pub fn part2(input: &str) -> i64 {
-    let mut counts: HashMap<i64, usize> = HashMap::new();
-
-    for line in input.lines() {
-        let id: i64 = line.parse().expect("an ID");
-        *counts.entry(id).or_insert(0) += 1;
-    }
+    let counts = id_counts(input);
 
     let mut entries: Vec<(i64, usize)> = counts.into_iter().collect();
     entries.sort_unstable_by_key(|&(_, count)| count);
 
-    let answer: i64 = entries.iter().take(3).map(|&(id, _)| id).product();
-    answer
+    entries.iter().take(3).map(|&(id, _)| id).product::<i64>()
 }
 
 #[cfg(test)]
