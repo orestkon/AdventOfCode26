@@ -2,3 +2,5 @@
 //!
 //! Each day lives in its own module (`day01`, `day02`, ...) and exposes
 //! `part1` and `part2` as pure functions over the puzzle input.
+
+pub mod day01;

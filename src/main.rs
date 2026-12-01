@@ -3,6 +3,8 @@ use std::fs;
 use std::process::ExitCode;
 use std::time::Instant;
 
+use aoc2026::day01;
+
 const USAGE: &str = "\
 Usage: cargo run -- <day> [options]
 
@@ -64,11 +66,15 @@ fn run() -> Result<(), String> {
 ///
 /// Add a day by creating `src/dayNN.rs`, registering `pub mod dayNN;` in
 /// `src/lib.rs`, and adding its `(N, Part::One)` / `(N, Part::Two)` arms here.
-fn solve(day: u32, part: Part, _input: &str) -> Result<String, String> {
-    Err(format!(
-        "day {day} part {} is not implemented yet",
-        part.number()
-    ))
+fn solve(day: u32, part: Part, input: &str) -> Result<String, String> {
+    match (day, part) {
+        (1, Part::One) => Ok(day01::part1(input).to_string()),
+        (1, Part::Two) => Ok(day01::part2(input).to_string()),
+        _ => Err(format!(
+            "day {day} part {} is not implemented yet",
+            part.number()
+        )),
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
