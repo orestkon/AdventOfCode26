@@ -4,3 +4,4 @@
 //! `part1` and `part2` as pure functions over the puzzle input.
 
 pub mod day01;
+pub mod day02;
