@@ -39,9 +39,9 @@ pub fn part2(_input: &str) -> i64 {
 mod tests {
     use super::*;
 
-    /// Maps from the puzzle statement, with the number of grid-aligned
+    /// Maps from the part 1 statement, with the number of grid-aligned
     /// squares each one contains.
-    const SAMPLES: &[(&str, i64)] = &[
+    const PART1_SAMPLES: &[(&str, i64)] = &[
         // One square: side 4.
         (
             "\
@@ -144,13 +144,122 @@ mod tests {
         ),
     ];
 
+    /// Maps from the part 2 statement, with the number of squares at any
+    /// rotation each one contains.
+    const PART2_SAMPLES: &[(&str, i64)] = &[
+        // One square: axis-aligned, side 4.
+        (
+            "\
+#...#
+.....
+.....
+.....
+#...#",
+            1,
+        ),
+        // One square: rotated.
+        (
+            "\
+.#...
+....#
+.....
+#....
+...#.",
+            1,
+        ),
+        // One square: rotated 45 degrees.
+        (
+            "\
+..#..
+.....
+#...#
+.....
+..#..",
+            1,
+        ),
+        // One square: rotated.
+        (
+            "\
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....",
+            1,
+        ),
+        // Six squares: four axis-aligned, one rotated, one large.
+        (
+            "\
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#",
+            6,
+        ),
+        // Six squares, none of them axis-aligned.
+        (
+            "\
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..",
+            6,
+        ),
+        // Five squares: the same map scores 1 in part 1.
+        (
+            "\
+#.###
+.##.#
+##.##
+.#.#.
+.##.#",
+            5,
+        ),
+        // 196 squares: 91 axis-aligned plus 105 rotated.
+        (
+            "\
+#######
+#######
+#######
+#######
+#######
+#######
+#######",
+            196,
+        ),
+    ];
+
     #[test]
     fn part1_samples() {
-        for &(input, expected) in SAMPLES {
+        for &(input, expected) in PART1_SAMPLES {
             assert_eq!(part1(input), expected, "map:\n{input}");
         }
     }
 
-    // TODO: add a part 2 sample test once the second half of the puzzle is
-    // revealed.
+    #[test]
+    fn part2_samples() {
+        for &(input, expected) in PART2_SAMPLES {
+            assert_eq!(part2(input), expected, "map:\n{input}");
+        }
+    }
+
+    /// A rotated square is still a square, so part 2 can never count fewer
+    /// than part 1.
+    #[test]
+    fn part2_covers_part1() {
+        for &(input, _) in PART1_SAMPLES {
+            assert!(
+                part2(input) >= part1(input),
+                "part 2 must include the axis-aligned squares, map:\n{input}"
+            );
+        }
+    }
 }
