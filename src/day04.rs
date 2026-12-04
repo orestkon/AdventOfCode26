@@ -38,8 +38,9 @@ pub fn part1(input: &str) -> i64 {
     answer as i64
 }
 
-pub fn part2(_input: &str) -> i64 {
-    unimplemented!("Part 2 is not implemented yet!")
+pub fn part2(input: &str) -> i64 {
+    let barcode: String = input.lines().collect();
+    min_instructions(barcode.as_bytes()) as i64
 }
 
 #[cfg(test)]
@@ -81,9 +82,36 @@ o??v???y
         }
     }
 
+    /// The part 2 example: one barcode split across fourteen lines. Joined,
+    /// it matches the statement's `rro???g?g?...r??v?r`, which needs 16
+    /// instructions such as `rrovbrgogryybvro`.
+    const PART2_SAMPLE: &str = "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r";
+
     #[test]
-    #[ignore = "part 2 is not known yet"]
     fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 0);
+        assert_eq!(part2(PART2_SAMPLE), 16);
+    }
+
+    /// A document without stray newlines is just one barcode, so part 2 must
+    /// agree with the per-barcode costs part 1 is already tested against.
+    #[test]
+    fn part2_of_one_line_is_part1() {
+        for &(barcode, expected) in SAMPLE_COSTS {
+            assert_eq!(part2(barcode), expected, "barcode: {barcode}");
+        }
     }
 }
