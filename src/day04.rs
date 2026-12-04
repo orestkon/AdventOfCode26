@@ -4,32 +4,37 @@
 //! instruction list the printer can repeat to reproduce it. Each `?` may be
 //! printed as any of the six colors.
 
-pub fn part1(input: &str) -> i64 {
-    let mut answer: usize = 0;
-
-    for barcode in input.lines().map(str::as_bytes) {
-        for p in 1..=barcode.len() {
-            let mut impossible = false;
-            let mut slots: Vec<Option<u8>> = vec![None; p];
-            for (i, &c) in barcode.iter().enumerate() {
-                if c == b'?' {
-                    continue;
-                }
-                match slots[i % p] {
-                    None => slots[i % p] = Some(c),
-                    Some(seen) if seen == c => {}
-                    Some(_) => {
-                        impossible = true;
-                        break;
-                    }
-                }
-            }
-            if !impossible {
-                answer += p;
-                break;
-            }
+/// Whether one instruction list of length `p` can reproduce `barcode`.
+///
+/// The printer emits the same instruction at every position in a residue
+/// class modulo `p`, so two known colors in the same class must agree.
+fn repeatable(barcode: &[u8], p: usize) -> bool {
+    let mut slots: Vec<Option<u8>> = vec![None; p];
+    for (i, &c) in barcode.iter().enumerate() {
+        if c == b'?' {
+            continue;
+        }
+        match slots[i % p] {
+            None => slots[i % p] = Some(c),
+            Some(seen) if seen == c => {}
+            Some(_) => return false,
         }
     }
+    true
+}
+
+/// The shortest instruction list for one barcode.
+///
+/// `barcode.len()` always works, because then every position sits in its own
+/// residue class;
+fn min_instructions(barcode: &[u8]) -> usize {
+    (1..=barcode.len())
+        .find(|&p| repeatable(barcode, p))
+        .expect("p = barcode.len() always works")
+}
+
+pub fn part1(input: &str) -> i64 {
+    let answer: usize = input.lines().map(str::as_bytes).map(min_instructions).sum();
     answer as i64
 }
 
