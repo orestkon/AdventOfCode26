@@ -4,8 +4,33 @@
 //! instruction list the printer can repeat to reproduce it. Each `?` may be
 //! printed as any of the six colors.
 
-pub fn part1(_input: &str) -> i64 {
-    unimplemented!("Part 1 is not implemented yet!")
+pub fn part1(input: &str) -> i64 {
+    let mut answer: usize = 0;
+
+    for barcode in input.lines().map(str::as_bytes) {
+        for p in 1..=barcode.len() {
+            let mut impossible = false;
+            let mut slots: Vec<Option<u8>> = vec![None; p];
+            for (i, &c) in barcode.iter().enumerate() {
+                if c == b'?' {
+                    continue;
+                }
+                match slots[i % p] {
+                    None => slots[i % p] = Some(c),
+                    Some(seen) if seen == c => {}
+                    Some(_) => {
+                        impossible = true;
+                        break;
+                    }
+                }
+            }
+            if !impossible {
+                answer += p;
+                break;
+            }
+        }
+    }
+    answer as i64
 }
 
 pub fn part2(_input: &str) -> i64 {
