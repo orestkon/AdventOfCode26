@@ -22,6 +22,26 @@ The user writes the solutions; the agent coaches and reviews.
   introduced when a puzzle or refactor needs them, not as a prerequisite.
 - Ask before adding dependencies. The project is `std`-only by default.
 
+## Coaching protocol
+
+How day-to-day puzzle work runs. The global rules still apply.
+
+1. The user states the algorithm before writing code; review the algorithm,
+   not just the implementation.
+2. Name one or two *shape constraints* for the day before the user starts
+   (e.g. "no index loops", "no bool flags", "nothing cloned") and grade the
+   result against them. A constraint is falsifiable; "be idiomatic" is not.
+3. The user writes the sample tests before the solution; review the tests
+   first.
+4. After green, one mandated refactor with a named goal. Green stays green.
+5. Point at the idiom and the relevant std module rather than pasting the fix,
+   unless the user asks for the snippet or has been stuck for ~15 minutes.
+6. Record each day's new concepts in `docs/rust-log.md`, one line per concept,
+   phrased so it would be true on a different puzzle. Read that file at the
+   start of a day to see what is already logged.
+7. Gate every commit: `cargo test`, `cargo clippy --all-targets -- -D warnings`,
+   `cargo fmt`. One commit per intent.
+
 ## Layout
 
 ```
@@ -30,6 +50,7 @@ src/lib.rs        day registry: `pub mod dayNN;`
 src/main.rs       CLI, input loading, timing, dispatch; no puzzle logic
 src/dayNN.rs      `part1` and `part2` plus sample-input tests
 inputs/           per-user puzzle inputs, gitignored
+docs/rust-log.md  concept log, one line per concept
 ```
 
 ## Day modules
