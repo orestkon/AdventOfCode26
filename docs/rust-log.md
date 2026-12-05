@@ -46,3 +46,15 @@ Progress is measured by concepts I can reach for without looking them up.
 - A green test does not prove the reasoning: on these inputs every search
   formulation agrees, because 0 is a fixed point of several buttons, so the
   sample cannot tell them apart.
+- `HashSet::insert` returns `bool`: whether the value was new. That one
+  return makes a worklist search six lines — the insert is both the visited
+  check and the decision to enqueue. No `changed` flag, no rescan.
+- A closure search terminates because the state space is finite, bounded by
+  the puzzle's own limit (four digits). "Any number of presses" is
+  reachability, not an unbounded loop, so no depth and no early exit.
+- The difference between parts was the *walk*, not the press: one shared
+  `press_button` plus a bounded round loop, or the same press under a
+  worklist. Duplicating the walk is cheaper than unifying it.
+- `-D warnings` promotes an unused private item to a build error, so a
+  helper only tests call is dead until its code path exists. Finish the
+  feature; don't add `#[allow(dead_code)]`.
