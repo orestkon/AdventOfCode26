@@ -1,9 +1,16 @@
 //! Day 5: Rhythmic Factory.
 //!
-//! Part 1:
-//! Part 2:
+//! Part 1: Sum every distinct value reachable from a display of 0 in at most
+//! three button presses.
+//!
+//! Part 2: Same sum, over any number of presses. The screen holds at most
+//! four digits, so a press that would exceed 9999 leaves the display
+//! unchanged; the reachable set is the closure of that press relation, which
+//! is finite because the display cannot grow past the limit.
 
 use std::collections::HashSet;
+
+const VALUE_LIMIT: u64 = 9999;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Button {
@@ -30,6 +37,14 @@ fn apply(button: Button, value: u64) -> u64 {
             .expect("Octal output is made of decimal digits"),
         Button::Bksp => value / 10,
     }
+}
+
+fn press_button(button: Button, value: u64) -> u64 {
+    let next = apply(button, value);
+    if next > VALUE_LIMIT {
+        return value;
+    }
+    next
 }
 
 fn parse_button(token: &str) -> Button {
@@ -69,7 +84,7 @@ pub fn part1(input: &str) -> i64 {
         let mut next = reachable.clone();
         for &value in &reachable {
             for &button in &buttons {
-                next.insert(apply(button, value));
+                next.insert(press_button(button, value));
             }
         }
         reachable = next;
@@ -77,8 +92,20 @@ pub fn part1(input: &str) -> i64 {
     reachable.iter().sum::<u64>() as i64
 }
 
-pub fn part2(_input: &str) -> i64 {
-    unimplemented!("Part 2 is not implemented yet!")
+pub fn part2(input: &str) -> i64 {
+    let buttons = parse_buttons(input);
+    let mut reachable: HashSet<u64> = HashSet::from([0]);
+    let mut frontier: Vec<u64> = vec![0];
+
+    while let Some(value) = frontier.pop() {
+        for &button in &buttons {
+            let next = press_button(button, value);
+            if reachable.insert(next) {
+                frontier.push(next);
+            }
+        }
+    }
+    reachable.iter().sum::<u64>() as i64
 }
 
 #[cfg(test)]
@@ -158,6 +185,48 @@ mod tests {
         assert_eq!(apply(bksp, 0), 0);
     }
 
+    /// The statement's first part 2 example: 4096 doubled still fits.
+    #[test]
+    fn press_multiplies_while_the_result_fits() {
+        assert_eq!(press_button(Button::Mul(2), 4096), 8192);
+    }
+
+    /// The statement's second part 2 example: 8192 doubled would need five
+    /// digits, so the display keeps 8192.
+    #[test]
+    fn press_beyond_the_screen_does_nothing() {
+        assert_eq!(press_button(Button::Mul(2), 8192), 8192);
+    }
+
+    /// Appending a digit is allowed as long as the result still fits: 999 has
+    /// three digits, 9995 has four.
+    #[test]
+    fn press_appends_a_fourth_digit() {
+        assert_eq!(press_button(Button::Digit(5), 999), 9995);
+    }
+
+    /// The same append from 9999 would make five digits, so nothing happens.
+    #[test]
+    fn press_append_beyond_the_screen_does_nothing() {
+        assert_eq!(press_button(Button::Digit(5), 9999), 9999);
+    }
+
+    /// `oct` can also grow the value — 9999 is 23437 in octal, five digits —
+    /// so the limit applies to it too, not just to arithmetic.
+    #[test]
+    fn press_oct_beyond_the_screen_does_nothing() {
+        assert_eq!(press_button(Button::Oct, 9999), 9999);
+        assert_eq!(press_button(Button::Oct, 999), 1747);
+    }
+
+    /// Buttons that can never grow the value must be untouched by the limit.
+    #[test]
+    fn press_does_not_disturb_ordinary_values() {
+        assert_eq!(press_button(Button::Replace('1', '8'), 101), 808);
+        assert_eq!(press_button(Button::Bksp, 0), 0);
+        assert_eq!(press_button(Button::Div(7), 118), 16);
+    }
+
     /// Every button shape in the statement's sample, in ladder order. A rung
     /// that fires too early shows up here as a shifted variant.
     #[test]
@@ -191,8 +260,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "part 2 is not known yet"]
     fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 0);
+        assert_eq!(part2(SAMPLE), 35_332_647);
     }
 }
