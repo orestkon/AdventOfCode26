@@ -71,3 +71,20 @@ Progress is measured by concepts I can reach for without looking them up.
 - Two kinds of `None` need two treatments: `expect` when the miss would
   prove an invariant broken, `if let Some` when the state is one the
   algorithm genuinely visits every round.
+- A non-capturing closure coerces to a plain `fn` pointer, so an array of
+  `fn((i64, i64)) -> (i64, i64)` can be written as closures: no boxing, no
+  trait objects, and the array stays `Copy`.
+- Spreading a structure from local constraints: seed a rigid 2x2 from a
+  vertex whose degree is unique, then assign any light whose placed
+  neighbours leave it exactly one free spot. A singleton candidate is a
+  deduction, not a guess; `assert!(progress)` turns a stall into a panic
+  instead of a hang.
+- "Is this value already taken?" as `map.values().any(..)` is a scan on
+  every lookup. A parallel `HashSet` of used values makes it O(1) and costs
+  one insert per assignment.
+- Three non-collinear points pin exactly one isometry, so one anchor fixes
+  the offset and the other two are a boolean. Taking `.next()` then
+  asserting the following `.next()` is `None` proves the choice was forced.
+- A coordinate pair does not fit `i64`, so a part can return `String`: the
+  "owned value when the answer is built from new data" case in this
+  project's layout.
