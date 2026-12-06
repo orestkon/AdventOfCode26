@@ -58,3 +58,16 @@ Progress is measured by concepts I can reach for without looking them up.
 - `-D warnings` promotes an unused private item to a build error, so a
   helper only tests call is dead until its code path exists. Finish the
   feature; don't add `#[allow(dead_code)]`.
+
+## 2026-12-06 — day 06
+
+- A function that both reads and modifies a collection needs two passes:
+  the scan's borrow and the mutation's borrow cannot be alive at once, so
+  build the removal list first and mutate after. (Same rule as day 05's
+  `next`/`reachable`.)
+- `Option::iter()` yields zero or one items instead of failing, so a
+  forgotten unwrap becomes a silent zero-or-one loop rather than an error;
+  the type error then surfaces at the next call that uses the item.
+- Two kinds of `None` need two treatments: `expect` when the miss would
+  prove an invariant broken, `if let Some` when the state is one the
+  algorithm genuinely visits every round.
