@@ -122,3 +122,22 @@ Progress is measured by concepts I can reach for without looking them up.
   rather than `n` aliases of one. `Vec::new()` has length 0 and `IndexMut`
   panics instead of growing: the API that grows a collection is `entry`, not
   `[]`, which is why the map idiom does not carry over to a vector.
+
+## 2026-12-08 — day 08
+
+- `Chars` is a `DoubleEndedIterator` but not an `ExactSizeIterator`, and
+  `Skip<I>` only forwards double-endedness when `I` is exact-size. So
+  `skip(n).rev()` does not compile even though both halves look available;
+  reverse a collected window, or `rev()` a short slice instead.
+- `String` is not `Vec<char>`: there is no `iter()`, and every char access is a
+  UTF-8 decode through `chars()`. `push` takes one `char`, `push_str` a `&str`,
+  and `collect()` is what turns a chain of chars into either.
+- Adapters are lazy and only reshape the type; the terminal `collect()` is the
+  sole place the target type gets chosen. A `map` closure into `collect()` that
+  exists for its side effect is a `for` loop spelled sideways.
+- `str::len()` counts bytes while puzzle positions count characters, so a loop
+  condition comparing `s.len()` to a char-derived limit is correct only under
+  ASCII. Say which unit the comparison measures, or count `chars()`.
+- A test per step localizes a failure that an end-to-end sample attributes to
+  the whole chain: "the password is wrong" cannot say which step drifted, but
+  "step 3 is `abcdeacbedc`" can.
