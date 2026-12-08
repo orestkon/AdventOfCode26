@@ -141,3 +141,24 @@ Progress is measured by concepts I can reach for without looking them up.
 - A test per step localizes a failure that an end-to-end sample attributes to
   the whole chain: "the password is wrong" cannot say which step drifted, but
   "step 3 is `abcdeacbedc`" can.
+- `push_str` cannot take a slice of the string it grows: the exclusive borrow
+  and the argument's shared borrow overlap (E0502), and the rule is guarding a
+  real hazard, since growth may reallocate while the source still points into
+  the old buffer. Own the chunk first, then append it.
+- A closed-form length is a contract, not a convention: the length after step
+  `k` is `seed + k(k+1)/2`, and `k(k-1)/2` is `L(k-1)`. One step off shifted
+  every mirror index by 2 and broke 50 of 71 sample positions, so formula
+  errors do not stay at the edges, they replicate.
+- An index is not a size. `1e14` is impossible to allocate and free to compute,
+  so the part 2 fix was to stop building the sequence and map one position
+  back through the mirrors until it landed in the seed.
+- Doubling then bisecting finds an upper bound for a monotone predicate with no
+  closed form, and the stated invariant (`L(lo) <= p < L(hi)`) is what makes
+  the loop auditable. Prefer it to a `sqrt` plus a correction loop.
+- Two implementations of one rule, simulated and arithmetic, agreeing over every
+  sample position caught the formula bug that point assertions missed. When one
+  path is obviously correct and the other is fast, sweep them against each
+  other.
+- A `- 1` present in one function and missing in its sibling is the signature of
+  a duplicated conversion. Keep the 1-indexed to 0-indexed step in a single
+  binding, next to any offset constant, and it cannot go missing twice.
