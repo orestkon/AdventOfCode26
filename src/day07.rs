@@ -2,7 +2,8 @@
 //!
 //! Part 1: resolve the location constraints until the SHOVEL's coordinates
 //! are known, then report them.
-//! Part 2:
+//! Part 2: the barrel is under the location named `X`. Propagation never
+//! reaches it, but elimination over the same instructions determines it.
 
 use std::collections::HashMap;
 
