@@ -88,3 +88,28 @@ Progress is measured by concepts I can reach for without looking them up.
 - A coordinate pair does not fit `i64`, so a part can return `String`: the
   "owned value when the answer is built from new data" case in this
   project's layout.
+
+## 2026-12-07 — day 07
+
+- Output lifetime elision applies to elided lifetimes inside type paths, not
+  just to top-level `&`: `-> Vec<Rule>` silently means `Vec<Rule<'input>>`.
+  The only signal is the `mismatched_lifetime_syntaxes` warning, which
+  `-D warnings` turns into a gate failure, so write `Rule<'_>` or name it.
+- An `enum` has fields on its variants, not on itself, so `.field` is a
+  projection only a product type supports. A sum type needs a `match`, or
+  the shared field moves up into a struct and the variants keep only the
+  differences.
+- `str::len()` counts bytes and `lines().count()` counts lines; two sides of
+  an assertion must measure the same quantity. Derive the expected value
+  from the data (`lines().count()`) so growing the sample cannot stale it.
+- `Option::zip` is conjunction for two lookups and `or_else` is the lazy
+  alternative; together they replace an `if let` ladder with one line per
+  direction. `?` is the wrong tool inside such a chain: it abandons the whole
+  function instead of trying the next direction.
+- `HashMap`'s `[]` panics on a missing key and yields `&V`; `get` returns
+  `Option<&V>`. There is no `undefined`-flavoured index: the two operations
+  are the two semantics, so "may be absent" has to be spelled `get`.
+- Prefixing every arm with `&` (`&Rule::At { .. }`) is a clippy lint,
+  `match_ref_pats`. For a `Copy` scrutinee, `match *rule` gives the same
+  by-value bindings; for a non-`Copy` one, drop the `&` and let match
+  ergonomics bind by reference.
