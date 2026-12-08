@@ -113,3 +113,12 @@ Progress is measured by concepts I can reach for without looking them up.
   `match_ref_pats`. For a `Copy` scrutinee, `match *rule` gives the same
   by-value bindings; for a non-`Copy` one, drop the `&` and let match
   ergonomics bind by reference.
+- Indexing one container twice hides disjointness from the borrow checker:
+  `rows[r][c] -= factor * rows[p][c]` is E0502 even when `r != p`, because
+  both accesses go through `IndexMut` on the same `Vec`. Clone the row, or
+  reach for `split_at_mut`; the compiler reasons about accesses, not index
+  values.
+- `vec![value; n]` clones `value`, so nested `vec!` gives independent rows
+  rather than `n` aliases of one. `Vec::new()` has length 0 and `IndexMut`
+  panics instead of growing: the API that grows a collection is `entry`, not
+  `[]`, which is why the map idiom does not carry over to a vector.
