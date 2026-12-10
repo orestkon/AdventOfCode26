@@ -3,7 +3,7 @@
 //! Part 1: deduce every damaged trace whose two connections are forced, then
 //! sum each intact or deduced trace's base print time times its position
 //! factor `1 + row + 1000 * col`.
-//! Part 2:
+//! Part 2: not solved yet - see `docs/backlog.md`.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Direction {

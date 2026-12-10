@@ -11,6 +11,10 @@ cargo run -- 1 --input ex.txt  # run against a specific file
 
 Puzzle inputs are not committed; put them in `inputs/dayNN.txt`.
 
+## Progress
+
+Unfinished puzzles are listed in [docs/backlog.md](docs/backlog.md).
+
 ## Adding a day
 
 1. Create `src/dayNN.rs` with `pub fn part1(input: &str) -> i64` and `part2`.
