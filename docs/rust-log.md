@@ -162,3 +162,34 @@ Progress is measured by concepts I can reach for without looking them up.
 - A `- 1` present in one function and missing in its sibling is the signature of
   a duplicated conversion. Keep the 1-indexed to 0-indexed step in a single
   binding, next to any offset constant, and it cannot go missing twice.
+
+## 2026-12-11 — day 10
+
+- A `Vec` used as a BFS queue is a stack: `Vec::pop` is LIFO, so "mark on
+  enqueue" still produces DFS discovery order. DFS depth equals graph distance
+  only when the graph is a tree; one loop makes it overestimate. Use
+  `VecDeque::pop_front` for FIFO.
+- The visited set and the distance map are the same structure: `Option<u32>`
+  per tile, `None` = no known distance. Setting it before the push is what
+  prevents duplicates, so there is no separate `visited` set and no "move to
+  visited" step.
+- BFS stops when the frontier is empty, not when the visited count reaches the
+  cell count; obstacles and unreachable areas are never visited.
+- `usize::checked_add_signed` adds an `isize` delta and returns `Option<usize>`,
+  so a `-1` at the edge becomes `None` instead of a cast plus a sign check.
+- A `HashMap<Point, Option<u32>>` double-encodes absence: a missing key already
+  means "unreachable". For a dense, bounded grid, index a `Vec`.
+- In a raw string (`r"..."`) a backslash is literal, so `r"\` followed by a
+  newline is a backslash and a newline, not a line continuation. Only ordinary
+  strings treat `\` at end of line as continuation.
+- `let mut answer = 1;` takes its type from what it is multiplied by, so a
+  `u32` return makes the accumulator `u32` and the product panics on overflow
+  in debug. Annotate the accumulator or convert at the boundary.
+- Passing tests do not prove the algorithm: the input was a forest of trees and
+  the sample product fit `u32`, so a DFS-vs-BFS bug and an overflow both stayed
+  hidden until the real input ran.
+- Minimum-cost assignment is bipartite matching, polynomial via the Hungarian
+  algorithm or a bitmask DP over shelter subsets (`k * 2^k`); it is not
+  NP-complete and not `k!` enumeration. Nearest-first greedy is globally worse
+  when the first-served robot has the weaker claim on the contested shelter.
+
