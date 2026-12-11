@@ -3,11 +3,16 @@
 //! Part 1: move each robot to its nearest reachable shelter, sum the BFS
 //! distances within a region, then multiply the region totals. Distinct
 //! shelters are forced here: every robot sits in its own connected component.
-//! Part 2:
+//! Part 2: one instruction per step reaches every robot at once (blocked
+//! robots stay); find the shortest such broadcast word in the product state
+//! space with A*.
 
-use std::collections::VecDeque;
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+const DELTAS: [(isize, isize); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct Point {
     row: usize,
     col: usize,
@@ -78,8 +83,6 @@ fn bfs(grid: &[Vec<Tile>], start: Point) -> Vec<Vec<Option<u32>>> {
     let mut distance = vec![vec![None; width]; height];
     let mut queue: VecDeque<Point> = VecDeque::new();
 
-    const DELTAS: [(isize, isize); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
-
     distance[start.row][start.col] = Some(0);
     queue.push_back(start);
     while let Some(point) = queue.pop_front() {
@@ -139,8 +142,94 @@ pub fn part1(input: &str) -> i64 {
     answer
 }
 
-pub fn part2(_input: &str) -> i64 {
-    unimplemented!("Part 2 is not implemented yet!")
+fn shelter_order(region: &Region) -> Vec<Point> {
+    let mut shelters: Vec<Point> = Vec::new();
+    for &player in &region.players {
+        let distance = bfs(&region.grid, player);
+        let reachable: Vec<Point> = region
+            .shelters
+            .iter()
+            .filter(|shelter| distance[shelter.row][shelter.col].is_some())
+            .copied()
+            .collect();
+        debug_assert_eq!(reachable.len(), 1, "Player has an ambiguous target");
+        shelters.push(reachable[0]);
+    }
+    let mut seen = HashSet::new();
+    debug_assert!(
+        shelters.iter().all(|&shelter| seen.insert(shelter)),
+        "Two players share a shelter"
+    );
+    shelters
+}
+
+fn a_star(region: &Region) -> u32 {
+    let grid = &region.grid;
+    let (height, width) = (grid.len(), grid[0].len());
+
+    let start = region.players.clone();
+    let target = shelter_order(region);
+
+    // One distance map per robot, measured from that robot's goal.
+    let maps: Vec<Vec<Vec<Option<u32>>>> = target.iter().map(|&goal| bfs(grid, goal)).collect();
+
+    let heuristic = |state: &[Point]| -> u32 {
+        state
+            .iter()
+            .zip(&maps)
+            .map(|(p, map)| map[p.row][p.col].expect("goal must be reachable"))
+            .max()
+            .unwrap_or(0)
+    };
+
+    let mut open: BinaryHeap<Reverse<(u32, u32, Vec<Point>)>> = BinaryHeap::new();
+    let mut best: HashMap<Vec<Point>, u32> = HashMap::new();
+
+    open.push(Reverse((heuristic(&start), 0, start.clone())));
+    best.insert(start, 0);
+
+    while let Some(Reverse((_, g, state))) = open.pop() {
+        if best.get(&state).is_some_and(|&b| g > b) {
+            continue; // stale heap entry
+        }
+        if state == target {
+            return g;
+        }
+        for (dr, dc) in DELTAS {
+            let next: Vec<Point> = state
+                .iter()
+                .map(|p| {
+                    let (Some(nr), Some(nc)) =
+                        (p.row.checked_add_signed(dr), p.col.checked_add_signed(dc))
+                    else {
+                        return *p;
+                    };
+                    if nr < height && nc < width && grid[nr][nc].walkable() {
+                        Point { row: nr, col: nc }
+                    } else {
+                        *p
+                    }
+                })
+                .collect();
+
+            let ng = g + 1;
+            if best.get(&next).is_none_or(|&b| ng < b) {
+                best.insert(next.clone(), ng);
+                open.push(Reverse((ng + heuristic(&next), ng, next)));
+            }
+        }
+    }
+
+    unreachable!("search exhausted without reaching the goal")
+}
+
+pub fn part2(input: &str) -> i64 {
+    let regions = parse(input);
+    let mut answer: i64 = 1;
+    for region in &regions {
+        answer *= i64::from(a_star(region));
+    }
+    answer
 }
 
 #[cfg(test)]
@@ -244,8 +333,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Part 2 is not known yet!"]
     fn part2_sample() {
-        assert_eq!(part2(SAMPLE), 0);
+        assert_eq!(part2(SAMPLE), 11424);
     }
 }
