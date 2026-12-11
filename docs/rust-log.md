@@ -192,4 +192,20 @@ Progress is measured by concepts I can reach for without looking them up.
   algorithm or a bitmask DP over shelter subsets (`k * 2^k`); it is not
   NP-complete and not `k!` enumeration. Nearest-first greedy is globally worse
   when the first-served robot has the weaker claim on the contested shelter.
+- A\* is Dijkstra ordered by `g + h`. Admissible means never overestimating the
+  true remaining cost; consistent means `h(n) <= cost(n,m) + h(m)`, which
+  implies admissibility and forbids reopening a popped node. `h = 0` is
+  Dijkstra; an exact `h` expands almost nothing.
+- A shared-instruction problem is a product automaton: the state is the tuple
+  of every actor's position, one label moves all of them, blocked actors
+  self-loop, and the shortest accepted word is a shortest path in the product.
+  The actors are independent in the transition, not in the solution.
+- `BinaryHeap` is a max-heap; `Reverse` turns it into a min-heap. It has no
+  decrease-key, so push improved duplicates and discard stale entries on pop
+  (`if g > best[state] { continue }`).
+- A panic is a defined, catchable unwind that runs destructors; `abort` skips
+  them and kills the process; unwinding across an FFI boundary is UB.
+  `unreachable_unchecked` is a promise to the optimizer, not a check: violating
+  it leaves the program with no semantics at all, which is worse than a panic.
+
 
