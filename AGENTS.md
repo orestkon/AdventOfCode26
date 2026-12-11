@@ -42,6 +42,15 @@ How day-to-day puzzle work runs. The global rules still apply.
 7. Gate every commit: `cargo test`, `cargo clippy --all-targets -- -D warnings`,
    `cargo fmt`. One commit per intent.
 
+## Working method
+
+- Contract before body: write the function signature and the failing test
+  first. No implementation before the test exists.
+- Implement in 5–10 line slices, compiling after each slice.
+- Never plan or hand over more than ~30 lines at once; decompose instead.
+- Keep context on disk (tests, doc comments, the rust-log), not in working
+  memory.
+
 ## Layout
 
 ```
