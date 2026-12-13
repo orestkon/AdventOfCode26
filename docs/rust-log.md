@@ -235,3 +235,26 @@ Progress is measured by concepts I can reach for without looking them up.
   identifier — `{tokens[3]:?}` is a format-string error, so binding the value
   first is what makes it printable.
 
+## 2026-12-14 — day 11, part 2
+
+- Inverting a guarded instruction gives two *independent* pre-states, not a
+  choice: the branch where it ran tests the gate on the mapped before-state,
+  and the branch where it did not tests it on the value itself. `else if`
+  collapses them and silently deletes valid paths.
+- Cardinality and piece count grow at different rates: a set holding 1.4e14
+  integers can have 1.2e5 maximal runs. When the answer dwarfs memory, the
+  representation *is* the algorithm; carry the set as merged ranges and sum
+  their lengths instead of materialising it.
+- Ranges survive the same recurrence because nothing destroys interval-ness: a
+  halfline cut trims one endpoint, a shift moves both, a reflection swaps them,
+  and a union fuses runs whose end and start differ by one (`lo <= hi + 1` —
+  `dedup`, one step further on). `Vec::dedup_by` writes that merge in place: its
+  closure may mutate the retained element.
+- `mem::swap` on two buffers is the ping-pong idiom: a `Vec` is a three-word
+  handle, so the swap is O(1) and a following `clear()` keeps the allocation.
+  `clone()` pays a full copy every iteration, and `take()` throws the capacity
+  away.
+- A diagnostic that stops at a cap and returns what it collected reads as a
+  plausible answer. A measurement has to announce that it truncated, or the
+  truncation becomes a false fact.
+
