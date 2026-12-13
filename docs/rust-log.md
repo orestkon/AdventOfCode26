@@ -208,4 +208,30 @@ Progress is measured by concepts I can reach for without looking them up.
   `unreachable_unchecked` is a promise to the optimizer, not a check: violating
   it leaves the program with no semantics at all, which is worse than a panic.
 
+## 2026-12-13 — day 11
+
+- `fold`'s accumulator type is independent of the item type, which is what
+  `reduce` cannot express: when the state and the elements differ, `fold`'s
+  `init` is the only seed that can exist.
+- A fold closure must *return* the next state, so a guarded update needs
+  `else { state }`; there is no mutable binding to fall through to, and an
+  `if` without `else` is `()`.
+- "No gate" means "run": `Option::is_none_or` defaults a missing condition to
+  `true`, while `if let Some(..)` silently skips every unconditional
+  instruction.
+- `Result::unwrap_or_else` takes `FnOnce(E) -> T` and `Option`'s takes
+  `FnOnce() -> T`; the arity difference is E0593, and the error value is the
+  one diagnostic the library has to offer.
+- Slice patterns describe `[T]` / `[T; N]`, so they match `&[T]` but not
+  `Vec<T>` or `slice::Iter` (E0529): `Deref` fires at coercion sites, and a
+  `match` scrutinee is not one.
+- Matching `&[&str]` binds `&&str` through match ergonomics; deref coercion
+  hides the extra `&` at every call, and `match *head` is the spelling that
+  yields `&str`.
+- A returned value the caller drops is silent when the type is not
+  `#[must_use]`: a pure function handing back new state needs `acc = ...`,
+  where `Result`/`Option` would have warned.
+- `{name:?}` selects `Debug` through inline capture, which accepts only a bare
+  identifier — `{tokens[3]:?}` is a format-string error, so binding the value
+  first is what makes it printable.
 
