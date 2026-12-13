@@ -1,6 +1,9 @@
 # Rust concept log
 
 Progress is measured by concepts I can reach for without looking them up.
+Entries are of two kinds — Rust language mechanics, and problem-shape insights
+that will recur on other puzzles — because the second kind is the one the
+compiler will never teach.
 
 ## 2026-12-04 — day 04
 
