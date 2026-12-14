@@ -3,7 +3,7 @@ use std::fs;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use aoc2026::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11};
+use aoc2026::{day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12};
 
 const USAGE: &str = "\
 Usage: cargo run -- <day> [options]
@@ -90,6 +90,8 @@ fn solve(day: u32, part: Part, input: &str) -> Result<String, String> {
         (10, Part::Two) => Ok(day10::part2(input).to_string()),
         (11, Part::One) => Ok(day11::part1(input).to_string()),
         (11, Part::Two) => Ok(day11::part2(input).to_string()),
+        (12, Part::One) => Ok(day12::part1(input).to_string()),
+        (12, Part::Two) => Ok(day12::part2(input).to_string()),
         _ => Err(format!(
             "day {day} part {} is not implemented yet",
             part.number()
